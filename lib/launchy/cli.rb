@@ -63,8 +63,9 @@ module Launchy
     def good_run(argv, env)
       return false unless parse(argv, env)
 
-      Launchy.open(argv.shift, options) { |e| error_output(e) }
-      true
+      success = true
+      Launchy.open(argv.shift, options) { |e| success = error_output(e) }
+      success
     end
 
     def error_output(error)
