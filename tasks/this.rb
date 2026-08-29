@@ -147,7 +147,7 @@ class ThisProject
       spec.rdoc_options = ["--main", "README.md",
                            "--markup", "tomdoc",]
 
-      spec.required_ruby_version = ">= 2.3.0"
+      spec.required_ruby_version = ">= 2.5.0"
     end
   end
 
