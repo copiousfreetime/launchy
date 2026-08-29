@@ -41,7 +41,7 @@ module Launchy
       #
       # returns the path to the executable or nil if not found
       def find_executable(bin, *paths)
-        paths = Launchy.path.split(File::PATH_SEPARATOR) if paths.empty?
+        paths = Launchy.path.to_s.split(File::PATH_SEPARATOR) if paths.empty?
         paths.each do |path|
           file = File.join(path, bin)
           if File.executable?(file)

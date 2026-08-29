@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "English"
 require "addressable/uri"
 require "shellwords"
 require "stringio"
@@ -27,9 +26,10 @@ module Launchy
     # Launch an application for the given uri string
     #
     def open(uri_s, options = {})
+      handled_error = nil
       leftover = extract_global_options(options)
       uri = string_to_uri(uri_s)
-      if (name = options[:application])
+      if (name = Launchy.application)
         app = app_for_name(name)
       end
 
@@ -37,13 +37,15 @@ module Launchy
 
       app.new.open(uri, leftover)
     rescue Launchy::Error => e
+      handled_error = e
       raise e
     rescue StandardError => e
       msg = "Failure in opening uri #{uri_s.inspect} with options #{options.inspect}: #{e}"
-      raise Launchy::Error, msg
+      handled_error = Launchy::Error.new(msg)
+      raise handled_error
     ensure
-      if $ERROR_INFO && block_given?
-        yield $ERROR_INFO
+      if handled_error && block_given?
+        yield handled_error
 
         # explicitly return here to swallow the errors if there was an error
         # and we yielded to the block
@@ -94,6 +96,7 @@ module Launchy
       Launchy.application  = leftover.delete(:application) || ENV.fetch("LAUNCHY_APPLICATION", nil)
       Launchy.host_os      = leftover.delete(:host_os) || ENV.fetch("LAUNCHY_HOST_OS", nil)
       Launchy.dry_run      = leftover.delete(:dry_run) || ENV.fetch("LAUNCHY_DRY_RUN", nil)
+      leftover
     end
 
     def debug=(enabled)
