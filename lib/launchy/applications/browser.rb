@@ -74,7 +74,7 @@ module Launchy
       def cmd_and_args(uri, _options = {})
         cmd = browser_cmdline.to_s
         args = [uri.to_s]
-        cmd.gsub!("%s", args.shift) if cmd.include?("%s")
+        cmd = substitute_uri(cmd, args.shift) if cmd.include?("%s")
         [cmd, args]
       end
 
@@ -83,6 +83,19 @@ module Launchy
       def open(uri, options = {})
         cmd, args = cmd_and_args(uri, options)
         run(cmd, args)
+      end
+
+      private
+
+      def substitute_uri(command, uri)
+        expected_argv = command.shellsplit.map { |argument| argument.gsub("%s", uri) }
+        substituted = command.gsub("%s", uri)
+
+        begin
+          (substituted.shellsplit == expected_argv) ? substituted : expected_argv.shelljoin
+        rescue ::ArgumentError
+          expected_argv.shelljoin
+        end
       end
     end
   end
